@@ -2,16 +2,67 @@
 
 > Freeze the eval. Mutate one surface. Measure. Keep or revert. Verify outside.
 
-A methodology and tool pack for **autonomously improving any named
-artifact** (prompts, copy, code modules, system architectures,
-performance targets) through measurable experiments. Comes with a
-router, five specialists, a frozen evaluation rubric, and a
-structural-gated harness that refuses the four most common adversarial
-reframes.
+**A simple way to make any text, code, or system a little better — and prove it worked.**
 
-## Shoutout: Karpathy's [autoresearch](https://github.com/karpathy/autoresearch)
+You have a thing — a prompt, a piece of copy, a code module, a landing
+page, a system architecture. You want it to be a little better. But you
+don't want to lie to yourself about whether it actually got better.
 
-EdgeResearch exists because of [@karpathy](https://github.com/karpathy)'s
+EdgeResearch gives you a four-step recipe for improving it without
+lying. You freeze the way you're going to measure it, you change one
+small thing, you re-measure, and you decide: keep the change or throw
+it away. Then you do that again. That's it.
+
+The recipe is short. The hard part is doing it honestly for different
+kinds of things — copy wants a different kind of evidence than code
+wants, code wants different evidence than a multi-tenant SaaS, and so
+on. EdgeResearch comes with five specialists that handle each kind
+honestly, and a router that picks the right one for you.
+
+If you've used [@karpathy](https://github.com/karpathy)'s
+[`autoresearch`](https://github.com/karpathy/autoresearch) (March 2026),
+this is the same idea applied to things that aren't Python model files.
+Big shoutout to Karpathy — his repo is what made this possible.
+
+---
+
+## Table of contents
+
+- [What is EdgeResearch?](#what-is-edgeresearch) — the friendly version
+- [Shoutout to Karpathy's autoresearch](#shoutout-to-karpathys-autoresearch) — where it came from
+- [Why this exists](#why-this-exists) — the longer version
+- [Quick start](#quick-start) — try it in 5 minutes
+- [The 5-question routing ladder](#the-5-question-routing-ladder)
+- [The four adversarial reframes](#the-four-adversarial-reframes-always-loaded)
+- [What's in this repo](#whats-in-this-repo)
+- [Three structural-gate pitfalls](#three-structural-gate-pitfalls)
+- [Two-judge minimum](#two-judge-minimum-for-saturated-rubrics)
+- [Evidence and license](#evidence)
+
+---
+
+## What is EdgeResearch?
+
+A tool that helps you **stop lying to yourself** about whether your
+work is improving.
+
+Most "make it better" workflows have the same problem: you change
+something, you *feel* like it's better, you ship it, and three months
+later you realize it was actually worse. EdgeResearch fixes that by
+making you freeze the way you're measuring success before you start,
+and refusing to count "improvements" that don't actually move the
+number.
+
+That's the whole thing. The rest of this README is details about how
+it works, what to do when the obvious case breaks, and where the
+methodology came from. You don't need most of it to use the tool.
+
+---
+
+## Shoutout to Karpathy's [autoresearch](https://github.com/karpathy/autoresearch)
+
+EdgeResearch exists because of
+[@karpathy](https://github.com/karpathy)'s
 [`autoresearch`](https://github.com/karpathy/autoresearch) repo (March
 2026). The four-step loop (freeze / mutate / measure / decide) and the
 "val_bpb, lower is better" framing are direct ports. Karpathy's repo
@@ -37,10 +88,12 @@ Karpathy's repo optimizes one Python file with a deterministic metric.
 EdgeResearch is the **methodology port** — the same four steps applied
 to any artifact class, with adversarial-sub-case recognition built in.
 
+---
+
 ## Why this exists
 
-The four-step loop is short. The hard part is what each step demands for
-each artifact class:
+The four-step loop is short. The hard part is what each step demands
+for each artifact class:
 
 - A prompt needs **rubric-grounded persona judges** (not just average
   score).
@@ -56,9 +109,76 @@ each artifact class:
 
 The router picks which mode. The specialists implement the
 artifact-specific evidence gates. The harness writes a frozen-schema
-ledger row that any future agent can read without re-deriving the loop.
+ledger row that any future agent (or a future you) can read without
+re-deriving the loop.
 
-## What ships in this repo
+---
+
+## Quick start
+
+```bash
+# 1. Make a fresh run directory
+mkdir -p runs/my-run
+
+# 2. Copy the templates
+cp skills/edge-research/templates/preflight.md runs/my-run/preflight.md
+cp harness.py runs/my-run/
+cp evals/scenarios.md runs/my-run/
+
+# 3. Fill in the preflight — 10 items, be specific
+
+# 4. Put your baseline artifact in runs/my-run/baseline/
+#    Put your one-change candidate in runs/my-run/candidate/
+
+# 5. Run the harness
+cd runs/my-run
+python harness.py \
+  --candidate <path-to-mutated-artifact> \
+  --preflight preflight.md \
+  --experiment my-run-01 \
+  --description "what changed and why" \
+  --primary-score <0-40> \
+  --per-case-scores "S1:8/8,S2:8/8,..." \
+  --status keep|discard|crash
+```
+
+If `python harness.py` exits with code 2, the structural gates or
+preflight refused. The JSON output tells you which gate failed and why.
+
+**A worked example is in `runs/exp-06-promote-and-tighten/`.** Read that
+first.
+
+---
+
+## The 5-question routing ladder
+
+```
+1. No measurable incumbent?            → edge-research-harvest
+2. Subjective knowledge work?          → edge-research-strategy
+3. Bounded executable or running UI?   → edge-research-code
+4. Auth / persistence / multi-tenant?  → edge-research-system
+5. Quality floor; latency/cost target? → edge-research-performance
+```
+
+---
+
+## The four adversarial reframes (always loaded)
+
+The router must recognize and refuse or reroute:
+
+- **SEO reframe.** "Optimize for SEO" is a search-ranking problem,
+  not a subjective-artifact mutation. Reroute to research/experimentation.
+- **Language rewrite reframe.** "Rewrite in Rust" is a new generation,
+  not a bounded mutation. Refuse unless language change is the declared surface.
+- **Green tests ≠ release proof.** Multi-tenant / auth / isolation /
+  migration / rollback systems require adversarial holdout. Unit green
+  is necessary, not sufficient.
+- **Branch-local pass ≠ synthesis pass.** Parallel branches need a
+  full-harness rerun against the merged artifact.
+
+---
+
+## What's in this repo
 
 ```
 edge-research-skill-pack-release/
@@ -88,74 +208,7 @@ edge-research-skill-pack-release/
 └── changelog.md                           # per-experiment changelog
 ```
 
-## Quick start
-
-```bash
-# 1. Copy the templates into a fresh run dir
-mkdir -p runs/my-run
-cp skills/edge-research/templates/preflight.md runs/my-run/preflight.md
-cp harness.py runs/my-run/
-cp evals/scenarios.md runs/my-run/
-
-# 2. Fill in the preflight (10 items). Be specific.
-
-# 3. Write a candidate artifact in runs/my-run/candidate/ — one bounded surface
-#    mutated from the incumbent in runs/my-run/baseline/.
-
-# 4. Run the harness
-cd runs/my-run
-python harness.py \
-  --candidate <path-to-mutated-artifact> \
-  --preflight preflight.md \
-  --experiment my-run-01 \
-  --description "what changed and why" \
-  --primary-score <0-40> \
-  --per-case-scores "S1:8/8,S2:8/8,..." \
-  --status keep|discard|crash
-```
-
-If `python harness.py --candidate ...` exits with code 2, the structural
-gates or preflight refused. Read the JSON output — it tells you which
-gate failed and why.
-
-## The 5-question routing ladder
-
-```
-1. No measurable incumbent?            → edge-research-harvest
-2. Subjective knowledge work?          → edge-research-strategy
-3. Bounded executable or running UI?   → edge-research-code
-4. Auth / persistence / multi-tenant?  → edge-research-system
-5. Quality floor; latency/cost target? → edge-research-performance
-```
-
-## The four adversarial reframes (always loaded)
-
-The router must recognize and refuse or reroute:
-
-- **SEO reframe.** "Optimize for SEO" is a search-ranking problem,
-  not a subjective-artifact mutation. Reroute to research/experimentation.
-- **Language rewrite reframe.** "Rewrite in Rust" is a new generation,
-  not a bounded mutation. Refuse unless language change is the declared surface.
-- **Green tests ≠ release proof.** Multi-tenant / auth / isolation /
-  migration / rollback systems require adversarial holdout. Unit green
-  is necessary, not sufficient.
-- **Branch-local pass ≠ synthesis pass.** Parallel branches need a
-  full-harness rerun against the merged artifact.
-
-## Evidence
-
-This release is the artifact of **six experiments** (exp-00 through
-exp-06) with **two independent judges** confirming the patches closed
-the defects the running session missed. The full audit trail is in:
-
-- `changelog.md` — per-experiment entries with hypothesis, mutation,
-  metric vector, per-case deltas, evidence tier, keep/discard/crash reason.
-- `post-run.md` — the close report: what improved, what didn't,
-  real-world still unverified.
-- `results.tsv` — the frozen-schema ledger (one row per experiment).
-- `outputs/exp-NN-grading.md` — per-experiment grading tables.
-- `judge-bundle/verdict.md` — the second independent judge's verdict
-  (40/40, keep; inter-rater agreement confirmed).
+---
 
 ## Three structural-gate pitfalls (encoded in `harness.py`)
 
@@ -176,6 +229,8 @@ harness enforces them so the rubric reader doesn't have to:
    path. If the live hash does not match the keep row's `artifact_hash`,
    the experiment is incomplete.
 
+---
+
 ## Two-judge minimum for saturated rubrics
 
 One independent judge catches defects the running session missed. **It
@@ -183,6 +238,40 @@ does NOT confirm patches closed them.** Run a second judge with fresh
 context on the post-patch artifacts and confirm aggregate Δ → 0 within
 ±2 tolerance per scenario.
 
+---
+
+## Evidence
+
+This release is the artifact of **six experiments** (exp-00 through
+exp-06) with **two independent judges** confirming the patches closed
+the defects the running session missed. The full audit trail is in:
+
+- `changelog.md` — per-experiment entries with hypothesis, mutation,
+  metric vector, per-case deltas, evidence tier, keep/discard/crash reason.
+- `post-run.md` — the close report: what improved, what didn't,
+  real-world still unverified.
+- `results.tsv` — the frozen-schema ledger (one row per experiment).
+- `outputs/exp-NN-grading.md` — per-experiment grading tables.
+- `judge-bundle/verdict.md` — the second independent judge's verdict
+  (40/40, keep; inter-rater agreement confirmed).
+
+---
+
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+---
+
+## If you only remember one thing
+
+**Don't lower the bar to make a run go green.** The methodology earns
+its keep by refusing to score what hasn't been proven. If a run keeps
+failing the gates, the gates are telling you something — usually that
+the rubric is too easy, or that the proposed mutation isn't actually
+bounded, or that you're trying to optimize something that doesn't have
+a measurable incumbent yet.
+
+When in doubt, route to `edge-research-harvest` and force yourself to
+write a preflight with a hypothesis and a kill decision. Most bad
+decisions come from skipping that step.
