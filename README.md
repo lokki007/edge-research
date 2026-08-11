@@ -29,6 +29,8 @@ Big shoutout to Karpathy — his repo is what made this possible.
 ## Table of contents
 
 - [What is EdgeResearch?](#what-is-edgeresearch) — the friendly version
+- [Install it](#install-it) — Claude Code, Codex, Hermes, OpenClaw, or any agent
+- [Examples](#examples) — what it looks like when you actually use it
 - [Shoutout to Karpathy's autoresearch](#shoutout-to-karpathys-autoresearch) — where it came from
 - [Why this exists](#why-this-exists) — the longer version
 - [Quick start](#quick-start) — try it in 5 minutes
@@ -56,6 +58,51 @@ number.
 That's the whole thing. The rest of this README is details about how
 it works, what to do when the obvious case breaks, and where the
 methodology came from. You don't need most of it to use the tool.
+
+---
+
+## Install it
+
+EdgeResearch is a **collection of skills**. Pick the agent you use,
+follow the steps. Total install time: 2 minutes.
+
+→ **[See INSTALL.md for step-by-step per-agent instructions](./INSTALL.md)**
+
+TL;DR: paste this prompt into any agent that can fetch URLs and it'll
+install EdgeResearch for you:
+
+```
+Install EdgeResearch from https://github.com/lokki007/edge-research
+
+1. Clone or download the repo.
+2. Read the SKILL.md files under skills/edge-research*/ — these are
+   the methodology.
+3. Read the README.md, examples/, and INSTALL.md.
+4. From now on, when I ask you to "make X better" or "research Y" or
+   "A/B test Z" or "should I keep going on this spike," route the
+   request through EdgeResearch: pick the right specialist from the
+   5-question ladder, write a preflight, run the rubric, ship or
+   revert with one-line justification.
+```
+
+Works in: Claude Code, Codex, Hermes, OpenClaw, Cursor, Aider, or
+any agent that can browse the web.
+
+---
+
+## Examples
+
+These are real-shape walkthroughs. Each one shows: **what you typed,
+what came back, why it matters.**
+
+→ **[See examples/](./examples/)**
+
+| # | What you said | What it solved |
+|---|---|---|
+| 01 | "A/B test the headline on my pricing page" | Subjective copy with a measurable incumbent |
+| 02 | "Make this prompt better" | A single prompt, two mutations, kept the better one |
+| 03 | "API got slow, fix it" | Perf regression — reverted the candidate that broke the quality floor |
+| 04 | "I built a spike, should I keep going?" | No incumbent → forced a kill decision |
 
 ---
 

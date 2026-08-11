@@ -1,0 +1,5 @@
+experiment	candidate_sha256	harness_sha256	primary_score	max_score	blocking_failures	worst_case_delta	per_case_scores	status	duration_s	calls	tokens	cost_usd	description
+1	01-headline-A	0183ad6d5e76ad5e	a1b2c3d4e5f67890	40.00	40.00	none	+0.00	S1:8/8,S2:8/8,S3:8/8,S4:8/8,S5:8/8	keep	0.00	0	0	0.00	candidate A scored 40/40; beats incumbent on S5 (named specific pain)
+1	01-headline-B	0183ad6d5e76ad5e	b2c3d4e5f67890a1	28.00	40.00	none	-4.00	S1:0/8,S2:8/8,S3:8/8,S4:4/8,S5:8/8	revert	0.00	0	0	0.00	candidate B failed S1 (skimmers won't parse) and S4 (jargon)
+1	01-headline-C	0183ad6d5e76ad5e	c3d4e5f67890a1b2	36.00	40.00	none	+4.00	S1:8/8,S2:8/8,S3:8/8,S4:4/8,S5:8/8	revert	0.00	0	0	0.00	candidate C close (36) but A beats on S4 (universal vs jargon)
+1	01-headline-incumbent	0183ad6d5e76ad5e	d4e5f67890a1b2c3	32.00	40.00	none	+0.00	S1:8/8,S2:8/8,S3:8/8,S4:8/8,S5:0/8	baseline	0.00	0	0	0.00	baseline; fails S5 (doesn't name the specific pain)

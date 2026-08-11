@@ -1,0 +1,4 @@
+experiment	candidate_sha256	harness_sha256	primary_score	max_score	blocking_failures	worst_case_delta	per_case_scores	status	duration_s	calls	tokens	cost_usd	description
+2	02-prompt-baseline	0183ad6d5e76ad5e	e5f67890a1b2c3d4	24.00	40.00	none	+0.00	S1:0/8,S2:4/8,S3:0/8,S4:0/8,S5:0/8	baseline	0.00	0	0	0.00	baseline prompt fails S1/S3/S4 (no audience/preservation/tone); held-out test confirmed key facts dropped
+2	02-prompt-A	0183ad6d5e76ad5e	f67890a1b2c3d4e5	40.00	40.00	none	+16.00	S1:8/8,S2:8/8,S3:8/8,S4:8/8,S5:8/8	keep	0.00	0	0	0.00	candidate A scored 40/40; held-out test: 22 w/bullet, 96% preserve key facts, 100% length bound met
+2	02-prompt-B	0183ad6d5e76ad5e	7890a1b2c3d4e5f6	32.00	40.00	none	+8.00	S1:8/8,S2:0/8,S3:0/8,S4:8/8,S5:8/8	revert	0.00	0	0	0.00	candidate B (takeaways) natural-sounding but fails S2 (no length) and S3 (no preservation); held-out: 41 w/bullet, 48% preserve
